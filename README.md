@@ -1,213 +1,119 @@
 # ThreeShirt
 
-ThreeShirt é um projeto escolar em desenvolvimento para organizar a escolha
-da camiseta do terceirão. O backend reúne preferências dos estudantes,
-propostas de design, moderação e regras de votação e apuração em um fluxo
-persistido e verificável.
+O ThreeShirt é uma aplicação para organizar a escolha coletiva da camiseta de
+uma turma. Estudantes podem responder a uma pesquisa de preferências, enviar
+ideias de estampas, votar em propostas aprovadas e consultar os resultados
+quando a divulgação for autorizada. A equipe responsável acompanha essas
+etapas e administra as contas.
 
-O projeto busca tornar a decisão coletiva mais estruturada: estudantes podem
-registrar preferências e propostas, enquanto administradores controlam a
-moderação e a votação. A compatibilidade entre preferências e propostas
-complementa a apuração dos votos, sem substituir a escolha democrática.
+O projeto busca reunir essas atividades em um só lugar, com regras claras para
+participação e apuração, para estudantes e para a equipe responsável por
+organizar a escolha. Foi desenvolvido como projeto escolar e feito para demonstrar e treinar habilidades tecnicas de front-end, back-end além de vercionamento em rede.;
 
-> **Estado atual:** a jornada do estudante está integrada ao backend: login
-> por Gmail e senha, primeiro acesso e alteração de senha próprios,
-> pesquisa, propostas, voto e consulta de resultados autorizados.
-> O projeto permanece em desenvolvimento e não é um serviço de produção.
+## Neste README
 
-## Conteúdo
+- [O que o sistema faz](#o-que-o-sistema-faz)
+- [Tecnologias utilizadas](#tecnologias-utilizadas)
+- [Como executar localmente](#como-executar-localmente)
+- [Como o sistema funciona](#como-o-sistema-funciona)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Testes](#testes)
+- [Sobre a criadora](#sobre-a-criadora)
 
-- [Funcionalidades e escopo](#funcionalidades-e-escopo)
-- [Fluxo do sistema](#fluxo-do-sistema)
-- [Regras e decisões técnicas](#regras-e-decisões-técnicas)
-- [Arquitetura](#arquitetura)
-- [Tecnologias](#tecnologias)
-- [Executar localmente no Windows](#executar-localmente-no-windows)
-- [Produção e migração PostgreSQL](#produção-e-migração-postgresql)
-- [Frontend (Etapa 12)](#frontend-etapa-12)
-- [Testes e validação](#testes-e-validação)
-- [Estrutura do repositório](#estrutura-do-repositório)
-- [Processo de desenvolvimento](#processo-de-desenvolvimento)
-- [Próximas etapas e limites](#próximas-etapas-e-limites)
+## O que o sistema faz
 
-## Funcionalidades e escopo
+### Para estudantes
 
-| Área | Estado |
+- Entrar com uma conta autorizada ou definir uma senha no primeiro acesso.
+- Consultar o estado da pesquisa, do envio de propostas e da votação.
+- Responder ou atualizar as próprias preferências enquanto a pesquisa estiver
+  aberta.
+- Enviar uma proposta de camiseta com descrição e imagem, quando o envio
+  estiver aberto, e acompanhar sua análise.
+- Ver propostas aprovadas e, durante a votação, registrar um voto em uma delas.
+- Consultar resultados agregados depois que a votação for encerrada e a
+  divulgação for autorizada por uma pessoa administradora.
+- Ver a compatibilidade média entre as preferências respondidas e as propostas,
+  apresentada junto aos resultados agregados.
+- Alterar a própria senha após entrar.
+
+### Para administradores
+
+- Acompanhar a participação e o andamento das etapas.
+- Analisar propostas e aprová-las ou rejeitá-las.
+- Abrir ou encerrar a pesquisa, o envio de propostas e a votação.
+- Administrar contas e consultar registros de atividade, conforme as
+  permissões da conta.
+- Autorizar a divulgação dos resultados.
+- Remove e reinicia processos caso necessários.
+
+As contas não são criadas por cadastro público. O sistema valida o acesso com
+base nas contas existentes e nos endereços autorizados. As propostas ficam
+pendentes até serem analisadas; a votação aceita um único voto válido por
+participante e somente para propostas aprovadas. As imagens são servidas por
+rotas protegidas, não como arquivos públicos.
+
+## Tecnologias utilizadas
+
+O backend e o frontend são aplicações separadas que se comunicam por uma API
+HTTP. A relação abaixo resume as linguagens, ferramentas e dependências
+declaradas nos arquivos do projeto.
+
+### Linguagens, frameworks e bibliotecas
+
+| Tecnologia | Onde é usada | Para que serve |
+| --- | --- | --- |
+| Python | `threeshirt/` | Linguagem do backend, das regras da eleição e dos testes Django. |
+| Django 6.1 | Backend | Framework que fornece rotas, sessões, autenticação, acesso ao banco e painel administrativo. |
+| TypeScript e JavaScript | `frontend/src/` e testes | TypeScript implementa a interface e seus tipos; JavaScript também é usado em testes Node. |
+| React 19 e React DOM | Frontend | Montam a interface no navegador a partir de páginas e componentes. |
+| React Router | Frontend | Organiza as páginas e protege áreas conforme a sessão e o perfil da pessoa usuária. |
+| HTML, CSS e SQL | Frontend e persistência | HTML estrutura a página, CSS define o visual e SQL é a linguagem dos bancos relacionais usados pelo Django. |
+| Vite e `@vitejs/plugin-react` | Frontend | Executam o servidor de desenvolvimento e preparam a versão de produção. |
+| Pillow | Backend | Verifica e processa imagens enviadas nas propostas. |
+| `python-dotenv` | Backend | Carrega configurações locais do arquivo `.env`. |
+| `django-cors-headers` | Backend | Controla quais origens podem fazer chamadas à API. |
+| `dj-database-url` e `psycopg` | Backend | Interpretam a configuração de conexão e permitem conectar ao PostgreSQL. |
+| Gunicorn e WhiteNoise | Backend em container/produção | Servem a aplicação Django e os arquivos estáticos. |
+| Vitest, Testing Library e jsdom | Testes do frontend | Executam testes de interface em um navegador simulado. |
+| `@testing-library/user-event` | Testes do frontend | Simula interações de pessoas usuárias nos componentes. |
+| `@types/react` e `@types/react-dom` | Frontend TypeScript | Fornecem as definições de tipos para React e React DOM. |
+| `asgiref`, `sqlparse` e `tzdata` | Dependências Python | Bibliotecas de suporte declaradas junto ao Django. |
+
+As versões e faixas de versão do backend estão em
+[`threeshirt/requirements.txt`](threeshirt/requirements.txt). As dependências
+do frontend estão em [`frontend/package.json`](frontend/package.json), e as
+versões resolvidas estão registradas em `frontend/package-lock.json`.
+Os manifests também incluem ferramentas de build e teste; o lockfile registra
+as dependências indiretas instaladas por essas ferramentas.
+
+### Banco de dados, arquivos e ferramentas
+
+| Tecnologia | Uso no projeto |
 | --- | --- |
-| Login por senha, sessão e logout | Contas previamente cadastradas autenticam por Gmail autorizado e senha com hash Django |
-| Primeiro acesso e alteração de senha | Primeiro acesso de conta ativa existente sem senha; cada usuário altera somente a própria senha |
-| Bloqueio, reativação e reinicialização de contas | Ações justificadas e auditadas; reinicialização básica preserva histórico eleitoral |
-| Invalidação e autorização de voto substituto | Registro preservado, auditoria obrigatória e limite de um voto válido |
-| Snapshots de resultados | Versões publicadas preservadas quando invalidações alteram a apuração |
-| Pesquisa individual de preferências | Consulta e gravação próprias disponíveis por API e formulário React; gravação depende da pesquisa aberta |
-| Cadastro e acompanhamento de propostas | Envio por API e formulário; estudante acompanha somente propostas próprias |
-| Moderação de propostas no Django Admin | Implementada |
-| Armazenamento e entrega protegida de imagens | Implementados; a galeria lista somente propostas aprovadas |
-| Abertura e encerramento manual da votação | Implementados no Django Admin |
-| Voto único em proposta aprovada | Implementado no backend, com unicidade no banco e confirmação na interface |
-| Apuração de votos, percentuais e empates | API e tela agregadas, liberadas após autorização e encerramento da votação |
-| Média de compatibilidade com a pesquisa | API e tela agregadas; respostas individuais não são expostas |
-| Autorização persistente para divulgação | Controlada pelo administrador; começa desativada |
+| SQLite | Banco padrão para desenvolvimento local; o arquivo local é criado dentro de `threeshirt/`. |
+| PostgreSQL | Banco selecionável para produção ou outros ambientes configurados. |
+| Supabase Storage | Armazenamento privado de imagens quando o backend é configurado para usá-lo; no ambiente local, o padrão é armazenamento em disco. |
+| Docker | O `Dockerfile` prepara uma imagem do backend Django. |
+| Vercel | `frontend/vercel.json` configura o fallback da aplicação de página única e o encaminhamento da API no deploy do frontend. |
+| Node.js e npm | Executam as ferramentas do frontend, instalam dependências e rodam os testes JavaScript. |
+| `venv` e `pip` | Isolam o ambiente Python do projeto e instalam as dependências do backend. |
+| Git | Registra e acompanha as alterações do código-fonte. |
+| JSON e Markdown | JSON aparece nos manifests e configurações; este README é escrito em Markdown. |
 
-O estudante pode editar suas próprias preferências enquanto a pesquisa estiver
-aberta. Propostas enviadas seguem pendentes até moderação administrativa; não
-há edição de propostas pelo estudante. Um voto só é aceito uma vez, durante a
-votação aberta, para uma proposta aprovada. Os resultados só são retornados
-depois do encerramento e da autorização administrativa.
+O armazenamento Supabase e o PostgreSQL não são necessários para iniciar o
+ambiente local. A API e o frontend não dependem de envio de e-mail para
+autenticar uma pessoa usuária.
 
-## Fluxo do sistema
+## Como executar localmente
 
-```mermaid
-flowchart TD
-    A[Administrador configura o sistema] --> B[Estudantes registram preferências]
-    B --> C[Estudantes enviam propostas]
-    C --> D[Administrador modera propostas]
-    D -->|Aprovadas| E[Administrador abre a votação]
-    E --> F[Estudantes elegíveis registram um voto]
-    F --> G[Serviço calcula votos e compatibilidade]
-    G --> H[Administrador autoriza eventual divulgação]
-    H --> I[Estudantes consultam resultados agregados autorizados]
-```
+Os comandos abaixo são para Windows com PowerShell. Mantenha um terminal para
+o backend e outro para o frontend.
 
-## Regras e decisões técnicas
+### 1. Preparar o ambiente
 
-### Autenticação e acesso
-
-O login convencional exige uma conta previamente provisionada, incluída em
-`THREESHIRT_ALLOWED_EMAILS` e com senha. Não há cadastro público nem criação de
-contas pelo painel administrativo. Em **Primeiro acesso? Defina sua senha**, o
-titular informa o e-mail e define e confirma uma senha se a conta já existir,
-estiver ativa, autorizada e ainda não possuir senha. Contas ADMIN também
-precisam estar em `THREESHIRT_ADMIN_EMAILS`. O fluxo não cria conta nem altera papel,
-status ou permissões e não exige aprovação. Se a conta já tiver senha, ela não
-é alterada e a pessoa deve entrar pelo login normal.
-
-O Django armazena senhas somente com seu mecanismo de hash. O login usa e-mail
-e senha, mensagens genéricas para credenciais inválidas e limitação persistida
-de tentativas por conta e origem. Uma pessoa autenticada altera apenas a senha
-da própria conta, informando a senha atual e confirmando a nova senha. Não há
-fluxo de recuperação de senha pelo site, aprovação administrativa, códigos de
-login ou envio de e-mail. Os registros históricos de solicitações anteriores
-são preservados, mas não podem mais ser criados ou decididos pelo sistema.
-
-Para uma emergência envolvendo uma conta ADMIN, um operador com acesso local
-ao backend pode executar `python manage.py recover_admin_password`. O comando
-aceita somente uma conta Gmail existente, ativa e com papel ADMIN na lista
-`THREESHIRT_ADMIN_EMAILS`, exige confirmação explícita, justificativa e senha
-digitada sem eco no terminal. Ele não cria contas nem altera o papel, revoga
-sessões anteriores e registra a operação como recuperação local sem
-administrador autenticado.
-
-Sessões carregam a revisão das credenciais da conta; bloqueios, reativações,
-trocas de papel, trocas de senha e reinicializações incrementam essa revisão e
-invalidam sessões antigas, inclusive as persistidas em uma corrida com a
-revogação.
-
-As alterações de senha, bloqueios, reativações, papéis e reinicializações
-registram ator, alvo, data e justificativa. A reinicialização comum preserva
-respostas, propostas e votos em uma geração histórica separada. A invalidação
-eleitoral também é lógica e auditada; resultados oficiais excluem registros
-invalidados e snapshots preservam as versões anteriormente publicadas.
-
-### Votação e apuração
-
-- Cada geração de participação pode ter no máximo um voto válido. Uma
-  constraint parcial no banco permite manter votos invalidados e, após
-  autorização administrativa auditada, registrar um novo voto.
-- O serviço de voto exige usuário autenticado, ativo, com perfil de estudante,
-  votação aberta e proposta aprovada.
-- A apuração conta somente participações elegíveis e não invalidadas;
-  snapshots encadeados preservam os resultados anteriormente publicados.
-- Se uma proposta que recebeu votos deixar de estar aprovada, seus votos não
-  são apagados: são reportados separadamente como excluídos da apuração
-  corrente. Essa escolha conserva o histórico sem incluir proposta inelegível
-  entre as vencedoras.
-- Sem votos válidos, o resultado informa ausência de votos, não calcula
-  percentuais e não declara vencedora. Empates de votos retornam todas as
-  propostas com a maior contagem.
-
-### Compatibilidade
-
-- `calculate_compatibility()` compara cada resposta individual com cada
-  proposta aprovada e retorna o escore e a quantidade de critérios
-  comparáveis.
-- A média geral considera respostas de contas atualmente ativas com perfil
-  `STUDENT`; perfis administrativos, ausentes ou inativos não participam.
-- A média geral é calculada somente sobre escores individuais válidos. Uma
-  resposta insuficiente não é tratada como zero; sem avaliações válidas, o
-  resultado informa dados insuficientes.
-- Empates de compatibilidade são definidos após arredondamento para duas
-  casas decimais com `ROUND_HALF_UP`, a mesma precisão de apresentação usada
-  pelo cálculo individual. Todas as propostas equivalentes nessa precisão
-  são retornadas.
-
-### Autorização de divulgação
-
-`ElectionSettings.results_release_authorized` persiste a decisão
-administrativa, começa desativado e é controlado pelas permissões do Django
-Admin já existentes. Calcular resultados não habilita divulgação. A API exige
-estudante ativo, autorização administrativa e votação encerrada; sem essas
-condições, os dados agregados não são retornados.
-
-### Imagens, permissões e integridade
-
-- Imagens de propostas são verificadas pelo conteúdo com Pillow, limitadas a
-  5 MiB e aceitas nos formatos PNG, JPEG e WebP.
-- Os arquivos ficam em armazenamento privado sem URL pública. A rota
-  protegida permite a imagem de proposta pendente apenas ao administrador
-  autorizado; imagens aprovadas podem ser vistas por estudantes autenticados
-  e administradores autorizados. Propostas rejeitadas não são servidas.
-- A migration `0004` migra imagens previamente armazenadas no diretório
-  público para o armazenamento privado. Sua reversão é deliberadamente
-  limitada para evitar recolocar imagens no armazenamento público.
-- No SQLite, `transaction_mode="IMMEDIATE"` inicia transações com bloqueio de
-  escrita antecipado. Operações de voto e de alteração da configuração têm
-  repetição limitada para erros SQLite de contenção; a constraint de
-  unicidade continua sendo a proteção final contra votos duplicados.
-- A configuração atual é de desenvolvimento (`DEBUG=True`); use segredo,
-  e-mail, hospedagem e configurações de segurança apropriados antes de
-  qualquer implantação real.
-
-## Arquitetura
-
-- **`accounts`**: perfis e papéis, autenticação por senha, primeiro acesso
-  próprio, limitação de tentativas e auditoria de contas.
-- **`election`**: preferências, propostas, votos e configuração singleton da
-  eleição; serviços concentram validações, compatibilidade e apuração.
-- **Django Admin**: interface administrativa existente para moderar propostas,
-  controlar pesquisa/votação e autorizar a divulgação futura.
-- **Armazenamento privado**: `PrivateProposalStorage` mantém imagens fora de
-  URLs públicas; a view protegida valida e entrega somente arquivos
-  permitidos.
-- **Frontend**: `frontend/` contém a interface React, TypeScript e Vite, com
-  login por senha, primeiro acesso e telas de preferências, propostas,
-  galeria/votação e resultados. O proxy de desenvolvimento encaminha `/api`
-  e `/proposals` ao Django sem alterar os caminhos.
-- **Testes**: `accounts/tests.py` e `election/tests.py` verificam regras de
-  negócio, permissões, migrações de imagem e concorrência SQLite com conexões
-  independentes.
-
-## Tecnologias
-
-Dependências listadas em `threeshirt/requirements.txt`:
-
-| Tecnologia | Versão |
-| --- | --- |
-| Django | 6.1.2 |
-| Pillow | 12.3.0 |
-| python-dotenv | 1.2.4 |
-
-Os testes desta revisão foram executados com Python 3.14.3 e SQLite 3.50.4.
-Essas versões descrevem o ambiente local, não uma matriz de compatibilidade
-para outros ambientes.
-
-O frontend usa React, TypeScript e Vite. As versões e dependências exatas
-ficam declaradas em `frontend/package.json` e travadas em
-`frontend/package-lock.json`; é necessário Node.js 20.19+ (ou 22.12+).
-
-## Executar localmente no Windows
-
-Abra o PowerShell na raiz do repositório:
+Instale Python 3.14 e Node.js 22.12 ou superior (o npm é instalado junto com
+Node.js). Na raiz do repositório, crie e ative o ambiente Python:
 
 ```powershell
 Set-Location .\threeshirt
@@ -216,318 +122,202 @@ py -3.14 -m venv .venv
 python -m pip install -r .\requirements.txt
 ```
 
-Crie `threeshirt\.env` localmente. Não compartilhe nem versione esse arquivo:
+### 2. Configurar o backend
+
+Crie o arquivo `threeshirt\.env` e preencha as configurações locais:
 
 ```dotenv
-DJANGO_SECRET_KEY=use-uma-chave-aleatoria-local
-THREESHIRT_ALLOWED_EMAILS=admin@exemplo.com
-THREESHIRT_ADMIN_EMAILS=admin@exemplo.com
-CSRF_TRUSTED_ORIGINS=http://127.0.0.1:5173,http://localhost:5173,http://192.168.0.95:5173
+DJANGO_SECRET_KEY=cole-a-chave-gerada-localmente
+THREESHIRT_ALLOWED_EMAILS=aluno@example.com,admin@example.com
+THREESHIRT_ADMIN_EMAILS=admin@example.com
 ```
 
-Cadastre previamente cada usuário pela administração e inclua o Gmail nas
-listas adequadas. O primeiro acesso define uma senha apenas para contas já
-cadastradas, ativas e sem senha:
+Gere uma chave para o seu ambiente com:
 
 ```powershell
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Copie o valor gerado para `DJANGO_SECRET_KEY`. Os endereços acima são apenas
+exemplos: substitua-os pelos endereços autorizados para o seu ambiente. Separe
+mais de um endereço com vírgulas. Uma conta administradora que fará login
+também precisa estar em `THREESHIRT_ALLOWED_EMAILS`.
+
+O backend carrega esse arquivo local e, por padrão, usa SQLite e
+armazenamento de arquivos local. O arquivo `.env` e o banco local não devem
+ser compartilhados nem adicionados ao controle de versão. A configuração de
+origens locais para o Vite já existe no projeto; não é necessário preencher
+`CSRF_TRUSTED_ORIGINS` para o acesso local padrão.
+
+Antes de testar o login, é necessário que exista uma conta ativa no banco,
+com perfil adequado e endereço autorizado. Não há cadastro público; o
+procedimento de provisionamento de contas deve ser combinado com a pessoa
+responsável pela administração do ambiente.
+
+### 3. Iniciar o backend
+
+Ainda na pasta `threeshirt`, aplique as migrações e inicie o servidor:
+
+```powershell
 python manage.py migrate
-python manage.py runserver
+python manage.py runserver 127.0.0.1:8000
 ```
 
-Use o valor gerado para `DJANGO_SECRET_KEY`. O login aceita somente Gmail
-autorizado. Estudantes devem estar em `THREESHIRT_ALLOWED_EMAILS`;
-administradores que usarão o acesso inicial devem estar em
-`THREESHIRT_ADMIN_EMAILS` (e também na lista de login se usarem o login
-convencional).
-Configure a lista separada por vírgulas em
-`THREESHIRT_ALLOWED_EMAILS`; inclua administradores também em
-`THREESHIRT_ADMIN_EMAILS`. Não há dependência de SMTP, Brevo ou provedor de
-e-mail para autenticação. O painel administrativo fica em
-`http://127.0.0.1:8000/admin/`. As rotas principais são
-`POST /api/accounts/login/`, `POST /api/accounts/first-access/` e
-`POST /api/accounts/password/change/`.
-O frontend obtém um token CSRF por
-`GET /api/accounts/csrf/`; a origem informada em
-`CSRF_TRUSTED_ORIGINS` deve corresponder exatamente à origem do
-navegador.
+O painel do Django Admin, para uma conta com acesso administrativo, fica em
+`http://127.0.0.1:8000/admin/`.
 
-O primeiro acesso não inicia uma sessão: depois de definir a senha, entre pelo
-formulário normal. A resposta de login não distingue conta inexistente, não
-autorizada, bloqueada ou senha incorreta. Configure
-`DJANGO_DEBUG=False` em produção para habilitar cookies `Secure`, além de
-configurar um `DJANGO_SECRET_KEY` forte e origens CSRF restritas.
+### 4. Iniciar o frontend
 
-Para hospedar o Django em um serviço compatível com Gunicorn e o React na
-Vercel, configure no backend
-`DJANGO_ENV=production`, `DJANGO_DATABASE=postgresql`,
-`DJANGO_STORAGE=supabase`,
-`DJANGO_DEBUG=False`, `DJANGO_SECRET_KEY`, `DATABASE_URL`, `ALLOWED_HOSTS`,
-`CSRF_TRUSTED_ORIGINS` e `CORS_ALLOWED_ORIGINS` com os domínios exatos,
-sem curingas. As origens do frontend devem constar nas duas listas. Configure
-`SESSION_COOKIE_SECURE=True`, `CSRF_COOKIE_SECURE=True`,
-`SESSION_COOKIE_SAMESITE=None` e `CSRF_COOKIE_SAMESITE=None` para cookies
-entre sites diferentes; o proxy HTTPS é reconhecido por
-`SECURE_PROXY_SSL_HEADER=HTTP_X_FORWARDED_PROTO,https` e
-`SECURE_SSL_REDIRECT=True`. Na Vercel, configure `VITE_API_BASE_URL` com a
-origem do backend. Não use variáveis `VITE_*` para segredos.
-
-Para imagens privadas no Supabase Storage, crie manualmente o bucket privado
-`ThreeShirt` e configure no backend `SUPABASE_URL`,
-`SUPABASE_SERVICE_ROLE_KEY` e `SUPABASE_STORAGE_BUCKET=ThreeShirt`. A
-configuração de produção falha se o nome do bucket for diferente. A service
-role key é exclusiva do backend e nunca
-deve ser cadastrada na Vercel ou em uma variável `VITE_*`. No desenvolvimento
-local, `DJANGO_STORAGE=local` (padrão) usa `PRIVATE_MEDIA_ROOT`, mesmo que as
-credenciais estejam no `.env`; configure `DJANGO_STORAGE=supabase` para
-habilitar o bucket explicitamente. Em produção, o Storage Supabase é o padrão
-e as três credenciais são obrigatórias. A integração não cria buckets nem
-transfere os arquivos locais existentes. O comando de testes sempre força
-SQLite e armazenamento local temporário, independentemente do `.env`. Para
-testes funcionais contra um PostgreSQL descartável, a opção explícita
-`THREESHIRT_TEST_DATABASE=postgresql` só aceita `127.0.0.1:55432` e o banco
-`threeshirt_test_local`; o runner cria um banco separado
-`test_threeshirt_test_local`. O Storage continua local, e `sslmode=disable` só
-é permitido nesse alvo de teste local.
-
-### Produção e migração PostgreSQL
-
-O desenvolvimento local usa `threeshirt\db.sqlite3` por padrão.
-`DJANGO_ENV=production` ativa as proteções de produção e seleciona PostgreSQL;
-`DATABASE_URL` é obrigatória nesse modo. Também é possível selecionar
-PostgreSQL explicitamente no desenvolvimento com
-`DJANGO_DATABASE=postgresql` e uma `DATABASE_URL`; sem essa opção, o ambiente
-local continua usando SQLite mesmo que `DATABASE_URL` esteja definida.
-`DATABASE_SSLMODE` aceita `require` (padrão), `verify-ca` ou `verify-full`;
-`DATABASE_CONN_MAX_AGE` controla a vida da conexão (padrão `0`) e
-`DATABASE_DISABLE_SERVER_SIDE_CURSORS` é `True` por padrão para
-compatibilidade com poolers. O ramo de produção exige segredo forte,
-`DJANGO_DEBUG=False`, hosts e origens CORS/CSRF explícitos, cookies seguros e
-HTTPS. `DJANGO_ENV=production` habilita esse modo independentemente do
-provedor, enquanto o desenvolvimento usa SQLite por padrão. O `Dockerfile`
-define o ambiente de produção, instala `pg_dump`/`pg_restore`, coleta os
-arquivos estáticos no início do container e executa Gunicorn; migrations não
-são aplicadas automaticamente. A Vercel usa o fallback SPA em
-`frontend\vercel.json` e deve receber apenas a origem pública da API em
-`VITE_API_BASE_URL`.
-
-Configure uma cópia PostgreSQL isolada para ensaiar as migrations e a
-restauração antes da produção. Revise as migrations de e-mail para detectar
-duplicidades sem distinção entre maiúsculas/minúsculas. A migration histórica
-de imagens deve ser exercitada sem imagens no Storage de destino; não edite
-ou reaplique migrations já registradas.
-
-Para preparar os dados, pare o backend local e crie uma cópia consistente do
-SQLite com a API de backup do próprio SQLite (não copie apenas o arquivo
-enquanto o servidor estiver ativo). Copie também `media` e `private_media`;
-preserve a base original e verifique a cópia e seus arquivos antes de
-continuar. A transferência deve ser ensaiada primeiro com um PostgreSQL
-descartável já migrado e vazio:
+Em outro terminal, volte à raiz do repositório e instale as dependências do
+frontend:
 
 ```powershell
-Set-Location .\threeshirt
-python -c "import os,sqlite3; name='sqlite-transfer-copy.sqlite3'; assert not os.path.exists(name), 'Escolha um novo nome para a cópia'; source=sqlite3.connect('file:db.sqlite3?mode=ro',uri=True); destination=sqlite3.connect(name); source.backup(destination); destination.close(); source.close()"
-Get-FileHash .\sqlite-transfer-copy.sqlite3 -Algorithm SHA256
-Copy-Item .\media C:\caminho\media -Recurse
-Copy-Item .\private_media C:\caminho\private_media -Recurse
-python manage.py transfer_sqlite_to_postgresql `
-  --source-copy C:\caminho\sqlite-transfer-copy.sqlite3 `
-  --media-root C:\caminho\media `
-  --private-media-root C:\caminho\private_media `
-  --dry-run
-```
-
-O pré-voo é somente leitura: confirma as migrations, que o destino está
-vazio, compara contagens e calcula um digest dos registros, além de verificar
-as referências e os digests das imagens dos snapshots. Após a revisão e
-autorização específica para escrever, repita sem `--dry-run`, acrescentando
-`--confirm-transfer --confirm-storage-write`. O comando não apaga a origem;
-ele preserva IDs, reajusta sequências e valida contagens e conteúdo após a
-carga. Sessões Django são excluídas, portanto usuários precisarão entrar
-novamente. Uma falha após enviar imagens pode deixar objetos órfãos no
-Storage; uma repetição aceita arquivos já existentes somente se os digests
-forem idênticos.
-
-O backup administrativo PostgreSQL cria um arquivo `pg_dump` custom e
-verifica que `pg_restore --list` consegue ler o archive. Isso não comprova
-uma restauração. `MAINTENANCE_BACKUP_DIR` precisa apontar para armazenamento
-persistente e protegido; o disco efêmero de um serviço Render gratuito não é
-um destino durável e não deve ser considerado backup. Antes de permitir
-manutenção destrutiva em produção, configure uma cópia durável fora do
-container e teste a restauração integral em um PostgreSQL descartável. Falhas
-na criação ou verificação local do backup bloqueiam a operação destrutiva.
-Mantenha também os backups próprios do provedor; o arquivo `pg_dump` não
-substitui snapshots/backup do serviço PostgreSQL.
-
-### Frontend (Etapa 12)
-
-Instale e execute o frontend em um segundo terminal, na raiz do repositório:
-
-```powershell
+Set-Location ..
 npm --prefix .\frontend ci
 npm --prefix .\frontend run dev
 ```
 
-Abra `http://127.0.0.1:5173/` ou `http://localhost:5173/` no computador.
-Para acessar pela rede Wi-Fi, abra `http://192.168.0.95:5173/` no tablet.
-O servidor de desenvolvimento escuta conexões da rede local e encaminha, sem
-reescrever, `/api/*` e `/proposals/*` ao Django em
-`http://127.0.0.1:8000`. Execute o backend separadamente, na pasta
-`threeshirt`, com `python manage.py runserver 127.0.0.1:8000`; ele permanece
-acessível somente pelo computador, pois o proxy do Vite encaminha as chamadas.
-Se a porta `5173` já estiver ocupada, encerre o servidor anterior antes de
-iniciar o Vite; ele não mudará de porta para evitar uma origem fora da lista
-CSRF autorizada.
+Abra `http://127.0.0.1:5173/` no navegador. O Vite encaminha as chamadas a
+`/api` e `/proposals` para o backend local em `http://127.0.0.1:8000`.
+Assim, os dois servidores precisam continuar em execução durante o uso.
 
-Verifique o frontend com:
+Para conectar o backend a PostgreSQL ou Supabase Storage, ou publicar o
+sistema, são necessárias configurações adicionais de banco, armazenamento,
+domínios e segurança. Consulte os nomes e validações dessas configurações em
+[`threeshirt/backend/settings.py`](threeshirt/backend/settings.py). Nunca
+coloque senhas, chaves ou outros segredos em variáveis `VITE_*` do frontend.
 
-```powershell
-npm --prefix .\frontend run typecheck
-npm --prefix .\frontend test
-npm --prefix .\frontend run build
+## Como o sistema funciona
+
+1. A pessoa acessa o frontend e entra com uma conta já autorizada. No primeiro
+   acesso, uma conta existente e ativa ainda sem senha pode definir uma senha.
+2. O frontend consulta o backend Django, que verifica a sessão e o perfil antes
+   de liberar as páginas correspondentes.
+3. Estudantes acompanham as etapas, respondem à pesquisa e enviam propostas
+   quando essas etapas estão abertas. O backend valida e registra os dados.
+4. Uma pessoa administradora analisa as propostas e controla as etapas. Apenas
+   propostas aprovadas aparecem para a votação.
+5. Com a votação aberta, o backend verifica a elegibilidade, a proposta e a
+   regra de voto único antes de registrar o voto.
+6. Depois do encerramento da votação, os resultados só ficam disponíveis se
+   a divulgação também tiver sido autorizada. A API apresenta contagens,
+   percentuais e compatibilidade média entre as preferências e as propostas
+   aprovadas, sem expor votos ou respostas individuais. A compatibilidade
+   complementa a apuração e não substitui os votos.
+
+### Como as partes do código se comunicam
+
+- **Interface:** `frontend/src/pages/` contém as telas;
+  `frontend/src/app/routes.tsx` liga cada endereço à tela e
+  `frontend/src/app/AuthContext.tsx` acompanha a sessão.
+- **Chamadas à API:** `frontend/src/services/api.ts` envia e recebe dados do
+  backend. Durante o desenvolvimento, o proxy do Vite encaminha essas chamadas
+  para o Django.
+- **Backend:** `threeshirt/backend/urls.py`,
+  `threeshirt/accounts/urls.py` e `threeshirt/election/urls.py` encaminham
+  cada endereço para uma view. As views recebem a solicitação e verificam o
+  acesso; `threeshirt/election/services.py` reúne as principais regras da
+  pesquisa, das propostas, da votação e da apuração.
+- **Dados e administração:** os `models.py` descrevem os dados guardados no
+  banco. As áreas `accounts` e `election` também contêm controles
+  administrativos; `threeshirt/election/storage.py` cuida do armazenamento
+  privado de imagens.
+
+```mermaid
+flowchart TD
+    A[Pessoa acessa o ThreeShirt] --> B[Interface React]
+    B --> C[API Django consulta a sessão]
+    C --> D{Sessão autenticada?}
+    D -- Não --> E[Login ou primeiro acesso]
+    E --> F{Conta existente, ativa e autorizada?}
+    F -- Não --> G[Acesso não liberado]
+    F -- Sim --> H[Backend cria sessão]
+    D -- Sim --> I{Perfil da conta}
+    H --> I
+
+    I -- Estudante --> J[Responder pesquisa ou enviar proposta]
+    J --> K{Etapa correspondente está aberta?}
+    K -- Não --> L[Interface informa que a etapa está fechada]
+    K -- Sim --> M[Django valida e registra a participação]
+    M --> N[(Banco de dados)]
+
+    I -- Administrador --> O[Revisar propostas e controlar etapas]
+    O --> P[Propostas aprovadas e votação aberta]
+    P --> Q[Estudante escolhe uma proposta]
+    Q --> R[Django valida elegibilidade e voto único]
+    R --> N
+
+    O --> S[Encerrar votação e autorizar divulgação]
+    S --> T{Votação encerrada e divulgação autorizada?}
+    T -- Não --> U[Resultados permanecem indisponíveis]
+    T -- Sim --> V[API calcula resultados agregados]
+    V --> W[Estudantes consultam os resultados]
 ```
 
-O login e o primeiro acesso usam as views Django e não enviam e-mail.
-Antes de cada POST, o cliente busca um token CSRF em
-`/api/accounts/csrf/`, envia-o no cabeçalho `X-CSRFToken` e inclui cookies de
-sessão. O proxy de desenvolvimento não contorna o `CsrfViewMiddleware`.
-Configure `CSRF_TRUSTED_ORIGINS` com as origens exatas necessárias
-em cada ambiente. Em desenvolvimento local, permita as três origens mostradas
-no exemplo; em produção, não inclua as origens do Vite.
-O frontend só informa sucesso após a criação da sessão ser confirmada por
-`GET /api/accounts/session/` consulta a sessão atual: retorna HTTP 200
-com `{"authenticated": false}` para visitantes; para usuários autenticados,
-retorna `authenticated: true` e `user` com `id`, `email` e papel (`student` ou
-`admin`) lido do perfil armazenado no backend. A consulta não altera a sessão
-nem o perfil.
-
-O endpoint `GET /api/election/student/dashboard/` fornece aos estudantes
-ativos somente os estados da pesquisa, votação e divulgação de resultados,
-além de indicar se o próprio estudante respondeu às preferências ou votou.
-Ele não retorna respostas, votos ou resultados. `GET
-/api/election/student/proposals/` lista para estudantes ativos somente as
-propostas aprovadas, em ordem da mais recente para a mais antiga, com
-desempate determinístico por identificador. A resposta contém os campos
-visuais da proposta e aponta para a rota de imagem protegida, sem revelar
-dados do autor ou caminho interno do arquivo.
-
-`GET /api/election/student/preferences/` consulta somente as preferências do
-estudante autenticado. `POST` no mesmo caminho cria ou atualiza a resposta
-enquanto a pesquisa estiver aberta. `GET /api/election/student/submissions/`
-retorna os estados e descrições das propostas do próprio estudante; `POST`
-no mesmo caminho recebe os campos e a imagem multipart, sempre criando uma
-proposta pendente. O estudante não pode editar propostas já enviadas.
-
-`POST /api/election/student/vote/` recebe `{"proposal_id": <id>}` e delega ao
-serviço de votação, que valida estudante ativo, votação aberta, proposta
-aprovada e voto único. `GET /api/election/student/results/` fornece somente
-contagens, percentuais, compatibilidade média e vencedoras; retorna HTTP 403
-se a divulgação não foi autorizada e HTTP 409 enquanto a votação estiver
-aberta. A API não retorna votos nem respostas individuais.
-
-A rota `/proposals/<id>/image/` continua protegida no Django: imagens
-pendentes são exclusivas de administradores autorizados, imagens aprovadas
-exigem estudante autenticado ou administrador autorizado, e propostas
-rejeitadas não são servidas.
-
-> O comando `migrate` aplica as migrations pendentes no banco configurado.
-> Antes de usá-lo em um banco com dados importantes, confira o plano e faça
-> um backup validado.
-
-## Testes e validação
-
-Com o ambiente virtual ativado, na pasta `threeshirt`:
-
-```powershell
-python manage.py check
-python manage.py makemigrations --check --dry-run
-python manage.py test
-```
-
-Para o frontend, na raiz do repositório:
-
-```powershell
-npm --prefix .\frontend test
-npm --prefix .\frontend run typecheck
-npm --prefix .\frontend run build
-git diff --check
-```
-
-Os testes Django cobrem permissões, validação, CSRF, armazenamento privado,
-aprovação, voto único, concorrência e apuração. Os testes frontend cobrem
-contratos da API, formulários, estados das telas, confirmação de voto,
-resultados e expiração da sessão.
-
-## Estrutura do repositório
+## Estrutura do projeto
 
 ```text
 ThreeShirt/
 ├── README.md
+├── Dockerfile                  # Imagem de container do backend
 ├── frontend/
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── index.html
-│   └── src/
+│   ├── package.json            # Dependências e comandos do frontend
+│   ├── vite.config.ts          # Servidor local e proxy para o backend
+│   ├── vercel.json             # Regras de navegação e API no deploy
+│   ├── public/                 # Arquivos públicos, como a marca
+│   ├── src/
+│   │   ├── app/                # Rotas, sessão e controle de acesso
+│   │   ├── components/         # Elementos reutilizados nas páginas
+│   │   ├── pages/              # Telas de estudante e administração
+│   │   ├── services/           # Comunicação com a API
+│   │   ├── styles/             # Estilos e tokens visuais
+│   │   └── types/              # Formatos dos dados da API
+│   └── tests/                  # Testes do frontend
 └── threeshirt/
-    ├── manage.py
-    ├── requirements.txt
-    ├── backend/
-    │   ├── settings.py
-    │   └── urls.py
-    ├── accounts/
-    │   ├── models.py
-    │   ├── views.py
-    │   ├── admin.py
-    │   └── tests.py
-    └── election/
-        ├── models.py
-        ├── services.py
-        ├── concurrency.py
-        ├── views.py
-        ├── storage.py
-        ├── validators.py
-        ├── admin.py
-        ├── tests.py
-        └── migrations/
+    ├── manage.py               # Comandos de gerenciamento Django
+    ├── requirements.txt        # Dependências Python
+    ├── backend/                # settings.py e rotas principais
+    ├── accounts/               # Contas, perfis, views, permissões e migrations
+    └── election/               # Dados, views, serviços, storage e migrations
 ```
 
-O banco SQLite e os diretórios de arquivos enviados são dados locais; não
-devem ser tratados como parte do código-fonte.
+Na aplicação Django, `accounts` concentra as regras de acesso e de contas.
+`election` guarda os dados e regras da pesquisa, das propostas e da eleição.
+As telas React chamam os serviços em `frontend/src/services/`; esses serviços
+se comunicam com as rotas Django. O backend valida as operações antes de
+salvá-las no banco ou disponibilizar os dados.
 
-## Processo de desenvolvimento
+Arquivos locais como `.env`, o banco SQLite e imagens enviadas são dados de
+execução, não parte das instruções ou do código-fonte a compartilhar.
 
-As etapas implementadas foram construídas progressivamente em torno dos
-modelos e serviços Django existentes:
+## Testes
 
-1. Autenticação e perfis estabelecem os papéis de estudante e administrador.
-2. A pesquisa persiste preferências e fornece os dados para o cálculo
-   individual de compatibilidade.
-3. Propostas passam por validação e moderação administrativa; as imagens são
-   armazenadas em área privada e servidas por uma rota protegida.
-4. A votação controla abertura e encerramento, valida elegibilidade e impõe
-   voto único também no banco. No SQLite, transações `IMMEDIATE` e repetição
-   limitada lidam com contenção concorrente.
-5. A apuração agrega votos, mantém visíveis os votos excluídos por status e
-   calcula médias individuais sem converter dados insuficientes em zero.
-6. A autorização administrativa de divulgação é persistente e separada do
-   cálculo; a API e a tela exibem somente resultados agregados autorizados.
+Com o ambiente Python ativado, dentro de `threeshirt`, execute:
 
-As decisões são cobertas por testes automatizados das aplicações `election`
-e `accounts`. As migrations recentes introduzem a autenticação por senha,
-identidades eleitorais por geração, auditoria, invalidações e snapshots.
-Revise duplicidades de e-mail e faça backup verificável antes de aplicar
-migrations em qualquer banco com dados existentes.
+```powershell
+python manage.py check
+python manage.py test
+```
 
-## Próximas etapas e limites
+Na raiz do repositório, execute os testes e verificações do frontend:
 
-- **Etapa 11:** estrutura técnica inicial do frontend.
-- **Etapa de autenticação:** login por senha, primeiro acesso próprio
-  administrativa e preservação auditada do histórico eleitoral integrados à
-  interface.
-- **Limites restantes:** não há interface administrativa React; configuração,
-  moderação e liberação de resultados permanecem no Django Admin. O projeto
-  ainda exige configuração e revisão próprias antes de qualquer uso em
-  produção.
-- **Ainda não confirmado:** equipe, responsabilidades individuais,
-  implantação e operação em produção. Por isso, este README não atribui
-  créditos pessoais nem declara o sistema pronto para uso real.
+```powershell
+npm --prefix .\frontend run typecheck
+npm --prefix .\frontend test
+npm --prefix .\frontend run build
+```
+
+Os testes Django verificam regras e permissões do backend. Os testes do
+frontend cobrem a comunicação com a API e jornadas da interface.
+
+## Sobre a criadora
+
+O ThreeShirt foi idealizado e desenvolvido por uma estudante e desenvolvedora
+em formação, como parte de um projeto escolar. A proposta é usar o
+desenvolvimento de software para organizar uma escolha coletiva e transformar
+uma ideia em uma aplicação utilizável.
+
+Os links de contato podem ser adicionados futuramente:
+
+- LinkedIn: https://www.linkedin.com/in/kevelin-cristine-santos/
+- Gmail: Kevelincristine82@gmail.com
